@@ -463,10 +463,8 @@ var l;
         if (t.definedString(e.innerText)) {
             if (r > 0 && Object.prototype.hasOwnProperty.call(n, "&children") && n["&children"].length === 0) {
                 n["#text"] = e.innerHTML;
-            } else {
-                if (e.innerText.trim() === e.innerHTML.trim()) {
-                    n["#text"] = e.innerText;
-                }
+            } else if (e.children.length === 0 || e.innerText.trim() === e.innerHTML.trim()) {
+                n["#text"] = e.innerText;
             }
         }
     }
@@ -544,13 +542,16 @@ var l;
                     if (t === e.nodeName.toLowerCase()) {
                         let n = null;
                         if (r.removeOriginalAttributes) {
-                            let t = e.attributes.length;
-                            while (t > 0) {
-                                const n = e.attributes[0].name;
-                                if (r.removeOriginalDataAttributes || !n.startsWith("data-")) {
-                                    e.removeAttribute(n);
+                            const t = e.attributes.length;
+                            const n = [];
+                            for (let r = 0; r < t; r++) {
+                                n.push(e.attributes[r].name);
+                            }
+                            for (let i = 0; i < t; i++) {
+                                const t = n[i];
+                                if (r.removeOriginalDataAttributes || !t.startsWith("data-")) {
+                                    e.removeAttribute(t);
                                 }
-                                t--;
                             }
                         }
                         if (r.clearOriginalHTML) {
@@ -669,7 +670,7 @@ var l;
         a.push(i);
         a = a.concat(n);
         a.push("}");
-        r.css[e.id] = a;
+        r.css[crypto.randomUUID()] = a;
     }
     function v(e) {
         const t = document.getElementsByTagName("head")[0];
@@ -683,7 +684,7 @@ var l;
         i.appendChild(document.createTextNode(n.join("\n")));
     }
     function H() {
-        const e = [].slice.call(document.getElementsByTagName("styles"));
+        const e = [].slice.call(document.getElementsByTagName("style"));
         const t = e.length;
         for (let n = 0; n < t; n++) {
             e[n].parentNode.removeChild(e[n]);

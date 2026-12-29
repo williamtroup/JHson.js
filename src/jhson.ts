@@ -319,11 +319,8 @@ type ElementObject = {
         if ( Is.definedString( element.innerText ) ) {
             if ( childrenAdded > 0 && Object.prototype.hasOwnProperty.call( result,  JsonValue.children ) && result[ JsonValue.children ].length === 0 ) {
                 result[ JsonValue.text ] = element.innerHTML;
-            } else {
-    
-                if ( element.innerText.trim() === element.innerHTML.trim() ) {
-                    result[ JsonValue.text ] = element.innerText;
-                }
+            } else if ( element.children.length === 0 || element.innerText.trim() === element.innerHTML.trim() ) {
+                result[ JsonValue.text ] = element.innerText;
             }
         }
     }
@@ -429,16 +426,20 @@ type ElementObject = {
                         let insertBefore: HTMLElement = null!;
 
                         if ( properties.removeOriginalAttributes ) {
-                            let attributesLength: number = element.attributes.length;
+                            const attributesLength: number = element.attributes.length;
 
-                            while ( attributesLength > 0 ) {
-                                const attributeName: string = element.attributes[ 0 ].name;
+                            const attributeNames: string[] = [];
+
+                            for ( let attributeIndex: number = 0; attributeIndex < attributesLength; attributeIndex++ ) {
+                                attributeNames.push( element.attributes[ attributeIndex ].name );
+                            }
+
+                            for ( let attributeIndex: number = 0; attributeIndex < attributesLength; attributeIndex++ ) {
+                                const attributeName: string = attributeNames[ attributeIndex ];
 
                                 if ( properties.removeOriginalDataAttributes || !attributeName.startsWith( Char.dataAttributeStart ) ) {
                                     element.removeAttribute( attributeName );
                                 }
-
-                                attributesLength--;
                             }
                         }
 
@@ -595,7 +596,7 @@ type ElementObject = {
         cssLines = cssLines.concat( cssStyles );
         cssLines.push( "}" );
 
-        writingScope.css[ element.id ] = cssLines;
+        writingScope.css[ crypto.randomUUID() ] = cssLines;
     }
 
     function writeCssStyleTag( writingScope: WritingScope ) : void {
@@ -613,7 +614,7 @@ type ElementObject = {
     }
 
     function clearCssStyleTagsFromHead() : void {
-        const styles: HTMLElement[] = [].slice.call( document.getElementsByTagName( "styles" ) );
+        const styles: HTMLElement[] = [].slice.call( document.getElementsByTagName( "style" ) );
         const stylesLength: number = styles.length;
 
         for ( let styleIndex: number = 0; styleIndex < stylesLength; styleIndex++ ) {

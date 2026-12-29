@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><script src="../../dist/jhson.js"></script></head>
+<body>
+<pre id="results"></pre>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const results = [];
+  const check = (name, actual, expected) => {
+    const ok = JSON.stringify(actual) === JSON.stringify(expected);
+    results.push((ok ? "PASS " : "FAIL ") + name + (ok ? "" : " expected " + JSON.stringify(expected) + " got " + JSON.stringify(actual)));
+  };
+  const mk = (h) => {
+    const w = document.createElement("div");
+    w.innerHTML = h;
+    document.body.appendChild(w);
+    return w.firstElementChild;
+  };
+
+  check("leaf text with entity", $jhson.json().friendlyFormat(false).get(mk("<p>Tom &amp; Jerry</p>")), '{"p":{"#text":"Tom & Jerry"}}');
+  check("leaf text with less-than entity", $jhson.json().friendlyFormat(false).get(mk("<p>a &lt; b</p>")), '{"p":{"#text":"a < b"}}');
+  check("plain leaf text", $jhson.json().friendlyFormat(false).get(mk("<p>plain text</p>")), '{"p":{"#text":"plain text"}}');
+  check("formatting child keeps markup", $jhson.json().friendlyFormat(false).get(mk("<p>a <b>bold</b></p>")), '{"p":{"#text":"a <b>bold</b>"}}');
+
+  const old = document.createElement("style");
+  old.textContent = ".old{}";
+  document.head.appendChild(old);
+  $jhson.html().json('{"div":{"$color":"red"}}').addCssToHead(true).clearCssFromHead(true).write(mk("<div></div>"));
+  const styles = document.head.querySelectorAll("style");
+  check("clearCssFromHead removes existing style tags", styles.length, 1);
+  check("clearCssFromHead removes old css", styles[0].textContent.includes(".old{}"), false);
+
+  const el = mk('<div data-x="1" class="a" title="t"></div>');
+  $jhson.html().json('{"div":{"@id":"n"}}').removeOriginalDataAttributes(false).write(el);
+  check("removeOriginalAttributes skips leading data attribute", el.outerHTML, '<div data-x="1" id="n"></div>');
+
+  document.head.innerHTML = "";
+  $jhson.html().json('{"div":{"&children":[{"p":{"@class":"a","$color":"red"}},{"span":{"@class":"b","$color":"blue"}}]}}').addCssToHead(true).write(mk("<div></div>"));
+  const css = [...document.head.querySelectorAll("style")].pop().textContent;
+  check("classed elements without ids each get a css rule", css, "p.a {\ncolor:red;\n}\nspan.b {\ncolor:blue;\n}");
+
+  const failed = results.filter((r) => r.startsWith("FAIL")).length;
+  document.getElementById("results").textContent = results.join("\n") + "\n" + (results.length - failed) + " passed, " + failed + " failed";
+  document.title = failed === 0 ? "OK" : "FAILED";
+});
+</script>
+</body>
+</html>
